@@ -20,14 +20,12 @@
       <h1>ATT&amp;CK Inference Matrix</h1><span class="version">Enterprise 20.1</span>
     </div>
     <details>
-      <summary>How percentages work</summary>
-      <p>With Require all, each percentage uses the same set of reports matching all your selections. Open Matches for counts.</p>
-      <p>Allow partial also uses reports that share only some selections, which helps when few or none share them all. Reports sharing more count for more: sharing 3 weighs 27 times as much as sharing 1. The percentages are weighted, so they differ from the plain report counts beside them.</p>
-      <p>In Family mode, a report counts once for the family. It can name only the parent or list several sub-techniques, so the child percentages needn’t add up to the parent percentage. Hover over a parent percentage for the breakdown.</p>
-      <p>A teal chevron shows the strongest sub-technique at or above 5%. A white chevron background means a sub-technique is selected. The number is the total number of sub-techniques.</p>
-      <p>Choose Exact IDs to count each ID independently. Selected items stay first, followed by matches at or above 5% in descending order. Lower values stay alphabetical. The cutoff uses unrounded percentages.</p>
-      <p>The <a href="https://github.com/center-for-threat-informed-defense/technique-inference-engine/tree/9dae1530056581c0400df76d3af140658413f210/data">TIE dataset</a> includes 6,269 records, including emulation plans. These percentages describe this sample. They cannot predict the probability of a future event.</p>
-            <small>Copyright 2024 MITRE. Adapted under the <a href="LICENSE.txt">Apache 2.0 license</a>.</small>
+      <summary>How it works</summary>
+      <p>Select the techniques you’ve observed. The app finds past reports that mention any of them and shows which other techniques those reports mention.</p>
+      <p>Reports sharing more of your selections count for more, so the percentages are weighted. Brighter teal means a stronger link. A teal or white arrow means a sub-technique is linked or selected.</p>
+      <p>A sub-technique also counts toward its parent, so selecting a parent covers all of its sub-techniques.</p>
+      <p>Use this to decide what to look for next. The percentages describe 6,269 records in the <a href="https://github.com/center-for-threat-informed-defense/technique-inference-engine/tree/9dae1530056581c0400df76d3af140658413f210/data">TIE dataset</a>, including emulation plans. They aren’t the probability of a real event.</p>
+      <small>Copyright 2024 MITRE. Adapted under the <a href="LICENSE.txt">Apache 2.0 license</a>.</small>
     </details>
   </header>
   <main>
@@ -35,17 +33,9 @@
     <div class="tools">
       <input type="search" id="search" placeholder="Search techniques or IDs" aria-label="Search techniques by name or ID">
       <button id="matrix" aria-pressed="true">Matrix</button>
-      <button id="ranked" aria-pressed="false" disabled>Matches</button>
-      <select id="mode" aria-label="Technique matching mode">
-        <option value="family">Family mode</option>
-        <option value="exact">Exact IDs</option>
-      </select>
-      <select id="matching" aria-label="How reports match several selections">
-        <option value="all">Require all</option>
-        <option value="partial">Allow partial</option>
-      </select>
-      <div class="legend"><i></i> Observed <i></i> Co-occurrence ≥ 5%</div>
-      <button id="clear" disabled>Clear all</button>
+      <button id="ranked" aria-pressed="false" disabled>Suggestions</button>
+      <button id="clear" hidden>Clear all</button>
+      <div class="legend"><i></i> Selected <i></i> Stronger link</div>
     </div>
     <div id="observed"></div>
     <div class="bar">

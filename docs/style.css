@@ -28,11 +28,8 @@ details[open] { position: absolute; top: 12px; right: 2vw; width: min(420px,96vw
 main { display: flex; flex-direction: column; min-height: 0; flex: 1 }
 #status, .legend { color: #b6c6da; font-size: 14px }
 .tools, #observed { flex-wrap: wrap }
-button, input, select { font: inherit; color: inherit; border: 1px solid var(--edge); background: #1b202d; border-radius: 6px; padding: 8px 13px }
-select { cursor: pointer; padding-inline: 9px; color: var(--mint) }
+button, input { font: inherit; color: inherit; border: 1px solid var(--edge); background: #1b202d; border-radius: 6px; padding: 8px 13px }
 details[open] { max-height: 90dvh; overflow: auto }
-@media (max-width: 1100px) { .tools .legend { display: none } }
-@media (max-width: 540px) { select { font-size: 13px; padding: 7px 4px } }
 input { width: min(330px,100%); background: #131722 }
 button { cursor: pointer }
 button:disabled { opacity: .5; cursor: default }
@@ -55,6 +52,7 @@ i { width: 12px; height: 12px; border-radius: 3px; background: var(--observed) }
 i + i { width: 52px; background: linear-gradient(90deg,var(--match-low),var(--match-medium),var(--match-high)); margin-left: 8px }
 #observed { margin: 8px 0; max-height: 18dvh; overflow: auto }
 #observed button { font-size: 13px; padding: 4px 10px; background: #243141; color: var(--observed); border-color: #586c80 }
+#clear { background: none; border-color: transparent; color: var(--mint) }
 
 .version { font-size: 11px; font-weight: 600; padding: 4px 9px; border: 1px solid #33504f; border-radius: 20px; white-space: nowrap }
 .bar { display: flex; gap: 6px; align-items: center; margin-bottom: 9px }
@@ -96,7 +94,6 @@ b { margin-left: auto; font-weight: 700; color: var(--mint) }
 .ranked .technique { display: flex; align-items: center; gap: 16px; padding: 14px 30px 14px 12px; font-size: 15px }
 .ranked small { margin: 0; min-width: 136px; font-size: 12px; flex-direction: row-reverse }
 .ranked b { margin: 0 auto 0 0; font-size: 14px }
-.fraction { white-space: nowrap; font: 14px Consolas,monospace; order: 1; margin-left: auto }
 @media (max-width: 850px) {
   header { padding: 10px 0 }
   .legend, .version { display: none }
@@ -107,11 +104,11 @@ b { margin-left: auto; font-weight: 700; color: var(--mint) }
   input { flex: 1 1 220px }
 }
 @media (max-width: 540px) {
+  input { flex-basis: 100% }
   .bar strong { margin-right: auto }
   .bar span { display: none }
   .ranked small { min-width: 66px; flex-direction: column-reverse; align-items: start }
   .ranked .technique { gap: 8px; font-size: 13px }
-  .ranked .fraction { white-space: nowrap; font-size: 12px }
   .brand { gap: 6px }
   .brand svg { width: 26px }
   #observed { max-height: 13dvh }

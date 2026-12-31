@@ -7,11 +7,11 @@ for (const parent of parents) {
 const get = id => document.getElementById(id);
 const view = get("view");
 const search = get("search");
-const mode = get("mode");
-const matching = get("matching");
 const selected = new Set();
 const expanded = new Set();
 let ranked = false;
+const promotionThreshold = 15;
+const smallSample = 10;
 let analysis;
 let scores = new Map();
 
@@ -36,9 +36,7 @@ function positions() {
 function update(movingId) {
   const before = movingId && !matchMedia("(prefers-reduced-motion: reduce)").matches
     ? positions() : null;
-  const exact = mode.value === "exact";
-  const partial = isPartial();
-  analysis = cooccurrence(selected, exact, partial);
+  analysis = cooccurrence(selected);
   const { total, full, matches } = analysis;
   scores = new Map(matches.map(match => [match.technique.id, match]));
   if (!matches.length) ranked = false;
@@ -46,28 +44,23 @@ function update(movingId) {
   chips.replaceChildren();
   for (const id of selected) {
     const t = byId.get(id);
-    const usable = (exact ? covered : familyCoverage).has(indexes.get(id));
-    const scope = !exact && t.children?.length ? " family" : "";
-    const chip = element("button", id + " · " + t.name + scope + (usable ? "" : " (no data)") + " ×");
+    const chip = element("button", id + " · " + t.name + (covered.has(indexes.get(id)) ? "" : " (no data)") + " ×");
     chip.dataset.id = id;
     chip.setAttribute("aria-label", "Remove " + id + " " + t.name);
     chips.append(chip);
   }
-  get("clear").disabled = !selected.size;
+  get("clear").hidden = !selected.size;
   get("ranked").disabled = !matches.length;
-  let status = exact ? "Only explicitly recorded IDs count. Select techniques to compare 6,269 historical reports."
-    : "Select techniques to compare reports. Each report counts once per family, even if it mentions several sub-techniques.";
+  let status = "Select the techniques you’ve observed to see what else tends to appear with them.";
   if (selected.size && !total) {
-    const available = [...selected].some(id => (exact ? covered : familyCoverage).has(indexes.get(id)));
-    status = available ? "No reports match all selections. Remove a selection or choose Allow partial to broaden the search."
-      : "No reports contain " + (selected.size > 1 ? "any of these selections." : "this selection.");
+    status = "No reports mention " + (selected.size > 1 ? "these techniques." : "this technique.");
   }
   if (total) {
-    status = total.toLocaleString("en-US") + (partial
-      ? (total === 1 ? " report shares" : " reports share") + " at least one selection · " +
-        full.toLocaleString("en-US") + (full === 1 ? " shares all " : " share all ") + selected.size
-      : total === 1 ? " matching report" : " matching reports") +
-      " · " + matches.length + " related techniques" + (total < 10 ? " · Small sample" : "");
+    status = "Based on " + total.toLocaleString("en-US") + (total === 1 ? " report" : " reports");
+    if (selected.size > 1) {
+      status += " · " + full.toLocaleString("en-US") + (full === 1 ? " contains" : " contain") + " all " + selected.size + " selections";
+    }
+    if (total < smallSample) status += " · Small sample, so treat this as weak evidence";
   }
   get("status").textContent = status;
   render();
@@ -87,17 +80,11 @@ function update(movingId) {
   }
 }
 
-const promotionThreshold = 5;
-
-// One selection leaves nothing to match partially.
-function isPartial() {
-  return matching.value === "partial" && selected.size > 1;
-}
-
+// A handful of reports can reach 100%, so keep those at the faintest color.
 function highlight(button, percent) {
-  if (percent >= promotionThreshold) {
-    button.classList.add(percent >= 30 ? "high" : percent >= 15 ? "medium" : "low");
-  }
+  if (percent < promotionThreshold) return;
+  const strong = analysis.total >= smallSample;
+  button.classList.add(strong && percent >= 50 ? "high" : strong && percent >= 30 ? "medium" : "low");
 }
 
 function priority(t) {
@@ -121,27 +108,12 @@ function row(t, grouped = false) {
   button.setAttribute("aria-pressed", selected.has(t.id));
   const label = element("small", t.id);
   if (scores.has(t.id)) {
-    const { count, total, percent } = scores.get(t.id);
+    const { count, percent } = scores.get(t.id);
     label.append(element("b", formatPercent(percent)));
-    button.title = isPartial()
-      ? formatPercent(percent) + " weighted by shared selections\n" + count + " of " + total + " overlapping reports"
-      : count + " of " + total + " matching reports";
-    if (ranked && !search.value.trim()) button.append(element("span", count + " / " + total, "fraction"));
+    button.title = "Mentioned in " + count.toLocaleString("en-US") + " of these " + analysis.total.toLocaleString("en-US") + " reports";
     highlight(button, percent);
   }
-  const family = mode.value === "family" && t.children?.length;
-  if (family) {
-    const match = scores.get(t.id);
-    if (match) {
-      button.title += " in this family\n" + match.withChildren + " with one or more sub-techniques\n" +
-        (match.count - match.withChildren) + " with only the parent ID";
-      button.setAttribute("aria-description", button.title);
-    } else {
-      button.title = "Matches the parent ID or any sub-technique";
-    }
-    if (t.children.some(c => selected.has(c.id))) button.title += " · Included by selected sub-technique";
-  }
-  button.append(label, t.name + (family && !grouped ? " (family)" : ""));
+  button.append(label, t.name);
   const link = element("a", "?");
   link.href = "https://attack.mitre.org/techniques/" + t.id.replace(".", "/") + "/";
   link.target = "_blank";
@@ -249,10 +221,9 @@ function render() {
     }
   }
   view.replaceChildren(content);
-  document.querySelector(".bar strong").textContent = query ? "Search results" : ranked ? "Historical co-occurrence" : "Enterprise matrix";
+  document.querySelector(".bar strong").textContent = query ? "Search results" : ranked ? "Suggestions" : "Enterprise matrix";
   document.querySelector(".bar span").textContent = query ? view.querySelectorAll(".row").length + " found" :
-    ranked ? (isPartial() ? "Weighted % · Reports with this technique / reports sharing a selection"
-      : "Reports with this technique / all matching reports") : "15 tactics · 706 techniques and sub-techniques";
+    ranked ? "Strongest links first" : "15 tactics · 706 techniques and sub-techniques";
 }
 
 document.querySelector("main").addEventListener("click", event => {
@@ -271,6 +242,7 @@ document.querySelector("main").addEventListener("click", event => {
     return;
   }
   const searching = !!search.value;
+  const tactic = button.closest("section")?.dataset.tactic;
   search.value = "";
   if (id) {
     selected.has(id) ? selected.delete(id) : selected.add(id);
@@ -283,11 +255,13 @@ document.querySelector("main").addEventListener("click", event => {
   update(searching ? null : id);
   if (!id || searching) view.scrollLeft = 0;
   if (searching) search.focus();
-  else if (id) (get("observed").querySelector('[data-id="' + id + '"]') || search).focus({ preventScroll: true });
+  else if (id || button.id === "clear") {
+    // Stay on the same card in the matrix. Focusing the search box would open a phone keyboard.
+    const card = tactic && view.querySelector('[data-tactic="' + tactic + '"] [data-id="' + id + '"]');
+    (card || view).focus({ preventScroll: true });
+  }
 });
 
-mode.addEventListener("change", () => update());
-matching.addEventListener("change", () => update());
 search.addEventListener("input", () => {
   render();
   view.scrollTo(0, 0);

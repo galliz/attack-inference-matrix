@@ -2,7 +2,7 @@
 
 Open [docs/index.html](docs/index.html) directly in a browser. The entire app lives in `docs/`. No installation, build, API key, web server, or CDN is needed. Selections stay in the current tab.
 
-Search by technique name or ID, or use the side chevron in the matrix to expand sub-techniques. Select observations to highlight the strongest associations. **Matches** shows all co-occurring techniques with exact report counts. Use the **?** link on a technique to open its page on MITRE ATT&CK.
+Search by name or ID, or browse the matrix, and select the techniques you have observed. The matrix highlights what else tends to appear with them. **Suggestions** shows the same results as a ranked list. Use the **?** link on a technique to open its page on MITRE ATT&CK.
 
 ## Publish on GitHub Pages
 
@@ -16,12 +16,10 @@ Subsequent pushes to that folder update the site. See [GitHub's publishing instr
 
 - Edit `index.html`, `style.css`, and `app.js` for the interface. Reload the page to see changes.
 - The offline snapshot combines [Enterprise ATT&CK 20.1](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-20.1.json) with [TIE full-frequency data](https://github.com/center-for-threat-informed-defense/technique-inference-engine/blob/9dae1530056581c0400df76d3af140658413f210/data/combined_dataset_full_frequency.json). In `data.js`, each report stores the indexes of its distinct technique IDs in the catalog. Keep the arrays together when updating.
-- **Family mode** includes a parent ID or any of its children when filtering and calculating percentages. Each matching report counts once per family. A report can name only the parent or several children, so child percentages need not sum to the family percentage. Hover over a family percentage for the counts with and without sub-techniques.
-- **Exact IDs** counts only IDs explicitly recorded. Switching modes retains the selections and recalculates all percentages.
-- **Require all** (the default) uses only reports containing every selection. **Allow partial** uses reports sharing at least one, weighted by the cube of the number shared, so its percentages are weighted shares rather than plain report ratios. Results are identical for a single selection.
-- With Require all, both modes require all selections. In Family mode, selecting a child already satisfies its parent, so the parent is omitted from suggestions. Two selected children still require both. Selected cards show a checkmark. A white chevron background indicates a selected child.
+- A report counts if it mentions at least one selection. It is weighted by the cube of the number it shares, so a report sharing three selections counts 27 times as much as one sharing a single selection. Percentages are weighted shares. Hover over a technique for the plain report count.
+- A sub-technique also counts toward its parent, once per report. Child percentages need not sum to the parent's. Selecting a child already satisfies its parent, so the parent is omitted from suggestions.
 - Of 706 IDs, 627 occur explicitly in the 6,269 records. Percentages describe this sample, which includes emulation plans and campaigns. They do not measure real-world event probabilities.
-- Selected items stay first. The matrix and expanded lists promote entries at or above 5% in descending order. Lower values stay alphabetical. The cutoff uses unrounded percentages. Teal highlights start at 5%, 15% and 30%. The chevron uses the strongest child's highlight unless a child is selected. **Matches** keeps all positive overlaps in descending order. [Inter](https://rsms.me/inter/) is bundled under the [SIL Open Font License](docs/Inter-LICENSE.txt).
+- Selected items stay first, followed by techniques at or above 15% in descending order. Lower values stay alphabetical. Teal highlights start at 15%, 30% and 50%, using unrounded percentages. With fewer than 10 reports, only the faintest highlight is used. The side chevron uses the strongest child's highlight, or white if a child is selected. [Inter](https://rsms.me/inter/) is bundled under the [SIL Open Font License](docs/Inter-LICENSE.txt).
 
 The original Vue project and model files remain in `src/tie-web-interface/` for reference. Its former workflows are archived in `.github/legacy-workflows/`. Neither directory is needed to host or edit the static site.
 
