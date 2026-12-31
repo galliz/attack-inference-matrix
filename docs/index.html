@@ -21,7 +21,8 @@
     </div>
     <details>
       <summary>How percentages work</summary>
-      <p>Each percentage uses the same set of reports matching all your selections. Open Matches for counts.</p>
+      <p>With Require all, each percentage uses the same set of reports matching all your selections. Open Matches for counts.</p>
+      <p>Allow partial also uses reports that share only some selections, which helps when few or none share them all. Reports sharing more count for more: sharing 3 weighs 27 times as much as sharing 1. The percentages are weighted, so they differ from the plain report counts beside them.</p>
       <p>In Family mode, a report counts once for the family. It can name only the parent or list several sub-techniques, so the child percentages needn’t add up to the parent percentage. Hover over a parent percentage for the breakdown.</p>
       <p>A teal chevron shows the strongest sub-technique at or above 5%. A white chevron background means a sub-technique is selected. The number is the total number of sub-techniques.</p>
       <p>Choose Exact IDs to count each ID independently. Selected items stay first, followed by matches at or above 5% in descending order. Lower values stay alphabetical. The cutoff uses unrounded percentages.</p>
@@ -38,6 +39,10 @@
       <select id="mode" aria-label="Technique matching mode">
         <option value="family">Family mode</option>
         <option value="exact">Exact IDs</option>
+      </select>
+      <select id="matching" aria-label="How reports match several selections">
+        <option value="all">Require all</option>
+        <option value="partial">Allow partial</option>
       </select>
       <div class="legend"><i></i> Observed <i></i> Co-occurrence ≥ 5%</div>
       <button id="clear" disabled>Clear all</button>

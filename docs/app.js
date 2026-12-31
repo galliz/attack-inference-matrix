@@ -8,6 +8,7 @@ const get = id => document.getElementById(id);
 const view = get("view");
 const search = get("search");
 const mode = get("mode");
+const matching = get("matching");
 const selected = new Set();
 const expanded = new Set();
 let ranked = false;
@@ -36,8 +37,9 @@ function update(movingId) {
   const before = movingId && !matchMedia("(prefers-reduced-motion: reduce)").matches
     ? positions() : null;
   const exact = mode.value === "exact";
-  analysis = cooccurrence(selected, exact);
-  const { total, matches } = analysis;
+  const partial = isPartial();
+  analysis = cooccurrence(selected, exact, partial);
+  const { total, full, matches } = analysis;
   scores = new Map(matches.map(match => [match.technique.id, match]));
   if (!matches.length) ranked = false;
   const chips = get("observed");
@@ -55,9 +57,16 @@ function update(movingId) {
   get("ranked").disabled = !matches.length;
   let status = exact ? "Only explicitly recorded IDs count. Select techniques to compare 6,269 historical reports."
     : "Select techniques to compare reports. Each report counts once per family, even if it mentions several sub-techniques.";
-  if (selected.size && !total) status = "No reports match all selections. Remove a selection to broaden the search.";
+  if (selected.size && !total) {
+    const available = [...selected].some(id => (exact ? covered : familyCoverage).has(indexes.get(id)));
+    status = available ? "No reports match all selections. Remove a selection or choose Allow partial to broaden the search."
+      : "No reports contain " + (selected.size > 1 ? "any of these selections." : "this selection.");
+  }
   if (total) {
-    status = total.toLocaleString("en-US") + (total === 1 ? " matching report" : " matching reports") +
+    status = total.toLocaleString("en-US") + (partial
+      ? (total === 1 ? " report shares" : " reports share") + " at least one selection · " +
+        full.toLocaleString("en-US") + (full === 1 ? " shares all " : " share all ") + selected.size
+      : total === 1 ? " matching report" : " matching reports") +
       " · " + matches.length + " related techniques" + (total < 10 ? " · Small sample" : "");
   }
   get("status").textContent = status;
@@ -79,6 +88,11 @@ function update(movingId) {
 }
 
 const promotionThreshold = 5;
+
+// One selection leaves nothing to match partially.
+function isPartial() {
+  return matching.value === "partial" && selected.size > 1;
+}
 
 function highlight(button, percent) {
   if (percent >= promotionThreshold) {
@@ -109,7 +123,9 @@ function row(t, grouped = false) {
   if (scores.has(t.id)) {
     const { count, total, percent } = scores.get(t.id);
     label.append(element("b", formatPercent(percent)));
-    button.title = count + " of " + total + " matching reports";
+    button.title = isPartial()
+      ? formatPercent(percent) + " weighted by shared selections\n" + count + " of " + total + " overlapping reports"
+      : count + " of " + total + " matching reports";
     if (ranked && !search.value.trim()) button.append(element("span", count + " / " + total, "fraction"));
     highlight(button, percent);
   }
@@ -235,7 +251,8 @@ function render() {
   view.replaceChildren(content);
   document.querySelector(".bar strong").textContent = query ? "Search results" : ranked ? "Historical co-occurrence" : "Enterprise matrix";
   document.querySelector(".bar span").textContent = query ? view.querySelectorAll(".row").length + " found" :
-    ranked ? "Reports with this technique / all matching reports" : "15 tactics · 706 techniques and sub-techniques";
+    ranked ? (isPartial() ? "Weighted % · Reports with this technique / reports sharing a selection"
+      : "Reports with this technique / all matching reports") : "15 tactics · 706 techniques and sub-techniques";
 }
 
 document.querySelector("main").addEventListener("click", event => {
@@ -270,6 +287,7 @@ document.querySelector("main").addEventListener("click", event => {
 });
 
 mode.addEventListener("change", () => update());
+matching.addEventListener("change", () => update());
 search.addEventListener("input", () => {
   render();
   view.scrollTo(0, 0);

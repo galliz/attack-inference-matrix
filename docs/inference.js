@@ -7,20 +7,33 @@ const families = reports.map(row => [...new Set([...row, ...row.map(i => parentI
 const covered = new Set(reports.flat());
 const familyCoverage = new Set(families.flat());
 
-function cooccurrence(selected, exact = false) {
+// By default a report must contain every selection. With partial matching, a
+// report needs only one, and weighs the cube of the number it shares: 3 shared
+// selections count 27 times as much as 1. Percentages are then weighted shares.
+// Counts always stay plain report counts. One selection gives equal results.
+function cooccurrence(selected, exact = false, partial = false) {
   const required = [...selected].map(id => indexes.get(id));
   const counts = new Uint32Array(techniques.length);
+  const weights = new Float64Array(techniques.length);
   const withChildren = new Uint32Array(techniques.length);
-  if (!required.length) return { total: 0, matches: [] };
+  if (!required.length) return { total: 0, full: 0, matches: [] };
   const source = exact ? reports : families;
   let total = 0;
+  let full = 0;
+  let totalWeight = 0;
   const seen = new Set();
   for (const report of source) {
-    if (!required.every(i => report.includes(i))) continue;
+    const shared = required.filter(i => report.includes(i)).length;
+    const complete = shared === required.length;
+    if (partial ? !shared : !complete) continue;
+    const weight = partial ? shared ** 3 : 1;
     total++;
+    if (complete) full++;
+    totalWeight += weight;
     seen.clear();
     for (const i of report) {
       counts[i]++;
+      weights[i] += weight;
       if (!exact && parentIndex[i] !== i) seen.add(parentIndex[i]);
     }
     // Several siblings can occur in the same report.
@@ -32,11 +45,11 @@ function cooccurrence(selected, exact = false) {
   counts.forEach((count, i) => {
     const technique = techniques[i];
     if (count && !selected.has(technique.id) && !implied.has(i)) {
-      matches.push({ technique, count, total, percent: 100 * count / total, withChildren: withChildren[i] });
+      matches.push({ technique, count, total, percent: 100 * weights[i] / totalWeight, withChildren: withChildren[i] });
     }
   });
-  matches.sort((a, b) => b.count - a.count || a.technique.name.localeCompare(b.technique.name));
-  return { total, matches };
+  matches.sort((a, b) => b.percent - a.percent || a.technique.name.localeCompare(b.technique.name));
+  return { total, full, matches };
 }
 
 function formatPercent(value) {
