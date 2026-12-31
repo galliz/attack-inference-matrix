@@ -21,8 +21,6 @@ Subsequent pushes to that folder update the site. See [GitHub's publishing instr
 - Of 706 IDs, 627 occur explicitly in the 6,269 records. Percentages describe this sample, which includes emulation plans and campaigns. They do not measure real-world event probabilities.
 - Selected items stay first, followed by techniques at or above 15% in descending order. Lower values stay alphabetical. Teal highlights start at 15%, 30% and 50%, using unrounded percentages. With fewer than 10 reports, only the faintest highlight is used. The side chevron uses the strongest child's highlight, or white if a child is selected. [Inter](https://rsms.me/inter/) is bundled under the [SIL Open Font License](docs/Inter-LICENSE.txt).
 
-The original Vue project and model files remain in `src/tie-web-interface/` for reference. Its former workflows are archived in `.github/legacy-workflows/`. Neither directory is needed to host or edit the static site.
-
 ## Credits
 
 This project builds upon:
@@ -30,6 +28,8 @@ This project builds upon:
 - [ATT&CK Navigator](https://github.com/mitre-attack/attack-navigator) by MITRE
 
 ## Notice
+
+This is a modified version of the Technique Inference Engine. The original interface and trained model have been replaced with a static app that computes weighted co-occurrence. The original notice follows.
 
 Copyright 2024 MITRE. Approved for public release. Document number CT0124.
 
@@ -42,6 +42,3 @@ Unless required by applicable law or agreed to in writing, software distributed 
 the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
 KIND, either express or implied. See the License for the specific language governing
 permissions and limitations under the License.
-
-
-

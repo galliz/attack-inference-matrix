@@ -1,13 +1,4 @@
-__pycache__/
-build/
-dist/
-sdist/
-*.egg-info/
-coverage.xml
-docs/_build/
-.mypy_cache/
-*.tmp
-TODO*
 .DS_Store
-.pre-commit-config.yaml
+Thumbs.db
 .vscode/
+.claude/settings.local.json
