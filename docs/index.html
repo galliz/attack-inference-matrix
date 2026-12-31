@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATT&CK Inference Matrix</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="inference.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+        <path d="M1 1h9v9H1zM13 1h9v9h-9zM25 1h9v9h-9zM1 13h9v9H1zM1 25h9v9H1z"/>
+        <path opacity=".45" d="M13 13h9v9h-9zM25 13h9v9h-9zM13 25h9v9h-9z"/>
+        <path fill="var(--observed)" d="M25 25h9v9h-9z"/>
+      </svg>
+      <h1>ATT&amp;CK Inference Matrix</h1><span class="version">Enterprise 20.1</span>
+    </div>
+    <details>
+      <summary>How percentages work</summary>
+      <p>Each percentage uses the same set of reports matching all your selections. Open Matches for counts.</p>
+      <p>In Family mode, a report counts once for the family. It can name only the parent or list several sub-techniques, so the child percentages needn’t add up to the parent percentage. Hover over a parent percentage for the breakdown.</p>
+      <p>A teal chevron shows the strongest sub-technique at or above 5%. A white chevron background means a sub-technique is selected. The number is the total number of sub-techniques.</p>
+      <p>Choose Exact IDs to count each ID independently. Selected items stay first, followed by matches at or above 5% in descending order. Lower values stay alphabetical. The cutoff uses unrounded percentages.</p>
+      <p>The <a href="https://github.com/center-for-threat-informed-defense/technique-inference-engine/tree/9dae1530056581c0400df76d3af140658413f210/data">TIE dataset</a> includes 6,269 records, including emulation plans. These percentages describe this sample. They cannot predict the probability of a future event.</p>
+            <small>Copyright 2024 MITRE. Adapted under the <a href="LICENSE.txt">Apache 2.0 license</a>.</small>
+    </details>
+  </header>
+  <main>
+    <p id="status" role="status">Loading technique data…</p>
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search techniques or IDs" aria-label="Search techniques by name or ID">
+      <button id="matrix" aria-pressed="true">Matrix</button>
+      <button id="ranked" aria-pressed="false" disabled>Matches</button>
+      <select id="mode" aria-label="Technique matching mode">
+        <option value="family">Family mode</option>
+        <option value="exact">Exact IDs</option>
+      </select>
+      <div class="legend"><i></i> Observed <i></i> Co-occurrence ≥ 5%</div>
+      <button id="clear" disabled>Clear all</button>
+    </div>
+    <div id="observed"></div>
+    <div class="bar">
+      <strong>Enterprise matrix</strong>
+      <span>15 tactics · 706 techniques and sub-techniques</span>
+      <button data-direction="-1" aria-label="Scroll tactics left">‹</button>
+      <button data-direction="1" aria-label="Scroll tactics right">›</button>
+    </div>
+    <div id="view" tabindex="0" aria-label="Techniques"></div>
+  </main>
+  <noscript>Enable JavaScript to run the inference model.</noscript>
+</body>
+</html>
+
+
